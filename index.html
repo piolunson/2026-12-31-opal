@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opał — metr przestrzenny i koszt sezonu</title>
+  <meta name="description" content="Przelicznik drewna opałowego: metr przestrzenny, kubik lity, masa, kilowatogodziny i koszt sezonu. Liczy w przeglądarce, bez konta.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3efe8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131110">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239a3412'/%3E%3Crect x='6' y='8' width='20' height='5' rx='2.5' fill='%23fff7f0'/%3E%3Crect x='8' y='15' width='16' height='5' rx='2.5' fill='%23fff7f0' opacity='.75'/%3E%3Crect x='6' y='22' width='20' height='5' rx='2.5' fill='%23fff7f0' opacity='.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#wynik">Przejdź do wyniku</a>
+  <div class="wrap">
+    <header class="top">
+      <p class="eyebrow">
+        <svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="3" y="6" width="26" height="6" rx="3" fill="currentColor"/>
+          <rect x="6" y="14" width="20" height="6" rx="3" fill="currentColor" opacity="0.72"/>
+          <rect x="4" y="22" width="24" height="6" rx="3" fill="currentColor" opacity="0.45"/>
+        </svg>
+        Drewno do pieca
+      </p>
+      <h1>Opał</h1>
+      <p class="lede">Sprzedawcy mówią „metr” na różne rzeczy. Tu widać, ile jest litego drewna, ile waży i ile ciepła zostanie w domu.</p>
+    </header>
+
+    <noscript>
+      <p class="alert" role="alert">Włącz JavaScript. Kalkulator liczy lokalnie i niczego nie wysyła.</p>
+    </noscript>
+
+    <div class="layout">
+      <form id="zakup" class="card" autocomplete="off">
+        <h2>Zakup</h2>
+
+        <div class="field">
+          <label for="species">Gatunek</label>
+          <select id="species" name="species"></select>
+        </div>
+
+        <div class="field">
+          <label for="moist">Wilgotność <span id="moist-label" class="unit">20%</span></label>
+          <div class="pair">
+            <input id="moist" name="moist" type="range" min="8" max="55" step="1" value="20" aria-describedby="moist-note">
+            <input id="moist-num" type="text" inputmode="numeric" value="20" aria-label="Wilgotność w procentach">
+          </div>
+          <p id="moist-note" class="hint">Udział wody w masie. Do kominka najlepiej poniżej 20%.</p>
+        </div>
+
+        <div class="split">
+          <div class="field">
+            <label for="qty">Ilość</label>
+            <input id="qty" name="qty" type="text" inputmode="decimal" value="1" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="unit">Jednostka</label>
+            <select id="unit" name="unit">
+              <option value="mp">metr przestrzenny ułożony</option>
+              <option value="luzem">metr luzem, rzucony</option>
+              <option value="m3">metr sześcienny lity</option>
+              <option value="kg">kilogramy</option>
+              <option value="w40">worek 40 l</option>
+              <option value="w60">worek 60 l</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Jak gęsto leży metr ułożony</legend>
+          <div class="presets" role="group" aria-label="Długość polan">
+            <button type="button" data-fill="0.70">25 cm</button>
+            <button type="button" data-fill="0.65" aria-pressed="true">33 cm</button>
+            <button type="button" data-fill="0.60">50 cm</button>
+          </div>
+          <div class="field tight">
+            <label for="stack">Współczynnik wypełnienia</label>
+            <input id="stack" name="stack" type="text" inputmode="decimal" value="0,65" spellcheck="false">
+          </div>
+          <p id="stack-hint" class="hint"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="price">Cena tej ilości <span class="opt">opcjonalnie, zł</span></label>
+          <input id="price" name="price" type="text" inputmode="decimal" placeholder="np. 380" spellcheck="false">
+        </div>
+        <p class="hint">Luzem przyjmuję 0,40 m³ litego na 1 mp rzucony. Worek 40 l to około 0,020 m³, worek 60 l około 0,030 m³.</p>
+      </form>
+
+      <form id="sezon" class="card" autocomplete="off">
+        <h2>Sezon w domu</h2>
+        <p class="hint">Średnia moc palenia, nie moc z tabliczki. Zostaje w tej przeglądarce.</p>
+        <div class="split">
+          <div class="field">
+            <label for="power">Moc średnia, kW</label>
+            <input id="power" type="text" inputmode="decimal" value="6">
+          </div>
+          <div class="field">
+            <label for="hours">Godzin na dobę</label>
+            <input id="hours" type="text" inputmode="decimal" value="8">
+          </div>
+        </div>
+        <div class="split">
+          <div class="field">
+            <label for="days">Dni sezonu</label>
+            <input id="days" type="text" inputmode="numeric" value="150">
+          </div>
+          <div class="field">
+            <label for="eff">Sprawność pieca, %</label>
+            <input id="eff" type="text" inputmode="decimal" value="75" aria-describedby="eff-hint">
+          </div>
+        </div>
+        <p id="eff-hint" class="hint">Nowoczesny piec 70–85%. Stary kominek otwarty często 20–40%.</p>
+      </form>
+
+      <section id="wynik" class="card result" aria-labelledby="wynik-title">
+        <h2 id="wynik-title">Wynik</h2>
+        <p id="status" class="sr-only" aria-live="polite"></p>
+        <div id="error" class="alert" role="alert" hidden></div>
+        <div id="ok">
+          <p class="kicker" id="kicker">W tym zakupie</p>
+          <p class="hero"><span id="hero">—</span><span id="hero-unit">kWh w drewnie</span></p>
+          <p class="sub" id="sub"></p>
+          <dl class="stats" id="stats"></dl>
+          <p id="verdict" class="verdict"></p>
+          <div class="meter" id="meter-wrap" hidden>
+            <div class="meter-bar" role="img" aria-label=""><span id="meter"></span></div>
+            <p class="hint" id="meter-label"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="copy" class="ghost">Kopiuj zestawienie</button>
+            <span id="copy-note" class="hint" role="status"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="porownanie" class="card" aria-labelledby="por-title">
+        <div class="section-head">
+          <h2 id="por-title">Porównanie ofert</h2>
+          <button type="button" id="clear-offers" class="textbtn" hidden>Wyczyść</button>
+        </div>
+        <div class="offer-add">
+          <div class="field">
+            <label for="offer-name">Nazwa oferty</label>
+            <input id="offer-name" type="text" maxlength="60" value="Skład 1" autocomplete="off">
+          </div>
+          <button type="button" id="add-offer">Dodaj do porównania</button>
+        </div>
+        <p id="offer-msg" class="hint" role="status"></p>
+        <ul id="offers" class="offers"></ul>
+      </section>
+    </div>
+
+    <p class="dock" id="dock" aria-hidden="true">—</p>
+
+    <footer>
+      <p>Szacunek, nie ekspertyza. Gęstości to średnie przy 15% wilgotności, bez kory i bez poprawki na skurcz. Wartość opałowa spada z wodą, bo część ciepła idzie na jej odparowanie. Współczynnik metra zależy od równości ułożenia. Nic nie jest wysyłane na serwer.</p>
+      <p><a href="https://piolunson.github.io/daily-apps/">Inne narzędzia</a></p>
+    </footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
